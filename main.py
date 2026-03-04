@@ -65,7 +65,7 @@ def encode_aas_id(asset_code: str, company_code: str, plant_code: str, prefix: O
         aas_urn = f"urn:industryapps:i40:aas:1:1:machine#{company_code}.{plant_code}.{asset_code}"
 
     encoded = base64.b64encode(aas_urn.encode()).decode()
-    logger.info(f"Encoded AAS ID: {aas_urn} -> {encoded}", file=sys.stderr)
+    logger.info(f"Encoded AAS ID: {aas_urn} -> {encoded}")
     return encoded
 
 
@@ -104,14 +104,14 @@ async def get_access_token() -> str:
             expires_in = token_data.get("expires_in", 300)
             AUTH_CONFIG["token_expiry"] = datetime.now() + timedelta(seconds=expires_in - 300)
 
-            logger.info("Successfully obtained access token", file=sys.stderr)
+            logger.info("Successfully obtained access token")
             return AUTH_CONFIG["access_token"]
 
         except httpx.HTTPStatusError as e:
-            logger.error(f"Authentication failed: {e}", file=sys.stderr)
+            logger.error(f"Authentication failed: {e}")
             raise Exception(f"Authentication failed: {e.response.status_code} - {e.response.text}")
         except Exception as e:
-            logger.error(f"Token request error: {e}", file=sys.stderr)
+            logger.error(f"Token request error: {e}")
             raise
 
 
@@ -163,14 +163,14 @@ async def make_api_request(
             return response.json()
 
         except httpx.HTTPStatusError as e:
-            logger.error(f"API request failed: {e}", file=sys.stderr)
+            logger.error(f"API request failed: {e}")
             return {
                 "error": "API request failed",
                 "status_code": e.response.status_code,
                 "message": e.response.text
             }
         except Exception as e:
-            logger.error(f"Request error: {e}", file=sys.stderr)
+            logger.error(f"Request error: {e}")
             return {
                 "error": "Request error",
                 "message": str(e)
@@ -622,7 +622,7 @@ def main():
 
 def main_sse():
     """Initialize and run the MCP server with SSE (streamable-http) transport."""
-    port = int(os.environ.get("DATASPACE_PORT", "8000"))
+    port = int(os.environ.get("PORT", os.environ.get("DATASPACE_PORT", "8000")))
     print("Starting Dataspace MCP Server (SSE)...", file=sys.stderr)
     print("Remember to call 'configure_dataspace' tool first with your credentials!", file=sys.stderr)
     print(f"Server will be available at http://localhost:{port}/mcp", file=sys.stderr)
